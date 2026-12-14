@@ -234,6 +234,15 @@ export default function Home() {
       if (!direction) return;
       if (nextPage < 0 || nextPage >= bookPages.length) return;
       const pinOffset = bounds.top - visibleTop;
+      if (mobileLayout && direction > 0 && bounds.top > 10) {
+        event.preventDefault();
+        const root = document.documentElement;
+        const previousScrollBehavior = root.style.scrollBehavior;
+        root.style.scrollBehavior = "auto";
+        window.scrollTo(0, window.scrollY + bounds.top - 8);
+        root.style.scrollBehavior = previousScrollBehavior;
+        return;
+      }
       if (!mobileLayout && Math.abs(pinOffset) > 2) {
         event.preventDefault();
         lastBookWheelRef.current = Date.now();
@@ -271,7 +280,9 @@ export default function Home() {
       const book = section.querySelector<HTMLElement>(".binder-book");
       const turnSurface = book ? getTurnSurface(book) : null;
       const insideTurnSurface = !!turnSurface && turnSurface.contains(document.elementFromPoint(touch.clientX, touch.clientY));
-      const canTurn = insideTurnSurface && isBookPinned();
+      const bounds = turnSurface?.getBoundingClientRect();
+      const mobileCanPin = isMobileBookLayout() && !!bounds && bounds.bottom > 8 && bounds.top < window.innerHeight;
+      const canTurn = insideTurnSurface && (isBookPinned() || mobileCanPin);
       bookTouchStartRef.current = { x: touch.clientX, y: touch.clientY, canTurn };
     };
     const handleTouchMove = (event: TouchEvent) => {
@@ -287,12 +298,22 @@ export default function Home() {
       const start = bookTouchStartRef.current;
       const touch = event.changedTouches[0];
       bookTouchStartRef.current = null;
-      if (!start?.canTurn || !touch || !isBookPinned()) return;
+      if (!start?.canTurn || !touch) return;
       const deltaY = touch.clientY - start.y;
       const deltaX = touch.clientX - start.x;
       if (Math.abs(deltaY) < 42 || Math.abs(deltaY) < Math.abs(deltaX) * 1.2) return;
       const nextPage = bookPageRef.current + (deltaY < 0 ? 1 : -1);
       if (nextPage < 0 || nextPage >= bookPages.length || Date.now() - lastBookWheelRef.current < 650) return;
+      if (isMobileBookLayout() && !isBookPinned()) {
+        const book = section.querySelector<HTMLElement>(".binder-book");
+        if (book) {
+          const root = document.documentElement;
+          const previousScrollBehavior = root.style.scrollBehavior;
+          root.style.scrollBehavior = "auto";
+          window.scrollTo(0, window.scrollY + book.getBoundingClientRect().top - 8);
+          root.style.scrollBehavior = previousScrollBehavior;
+        }
+      }
       lastBookWheelRef.current = Date.now();
       bookPageRef.current = nextPage;
       setBookPage(nextPage);
