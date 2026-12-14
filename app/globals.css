@@ -997,31 +997,31 @@
   .book-stage::after{content:"";display:block;height:75svh;pointer-events:none}
   .binder-book{position:sticky;top:8px;height:calc(100svh - 16px);min-height:0;padding:38px 10px 10px;overflow:hidden}
   .book-left-page,.book-right-page{display:flex;width:100%;padding:21px 19px}
-  .book-left-page{flex:0 0 39%;min-height:0;border-radius:8px 8px 1px 1px;overflow:hidden;padding:10px 14px}
+  .book-left-page{flex:0 0 35%;min-height:0;border-radius:8px 8px 1px 1px;overflow:hidden;padding:10px 14px}
   .book-rings{display:flex}
   .book-right-page{position:relative;z-index:2;flex:1;min-height:0;padding:10px 14px;border-radius:1px 1px 8px 8px;overflow:hidden}
   .book-right-page::after{content:"";position:absolute;z-index:0;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 28%,#fff9 47%,#c8ff2755 51%,transparent 68%);transform:translateX(-120%);animation:mobile-book-page-light .8s ease-out both}
   @keyframes mobile-book-page-light{to{transform:translateX(120%)}}
   .book-profile-copy{margin-top:5px}
-  .book-profile-copy h2{margin:5px 0;font-size:clamp(17px,5vw,23px);line-height:.96}
-  .book-profile-copy p{margin:4px 0;font-size:7px;line-height:1.25}
+  .book-profile-copy h2{margin:5px 0;font-size:clamp(19px,5.5vw,25px);line-height:.96}
+  .book-profile-copy p{margin:4px 0;font-size:8px;line-height:1.25}
   .book-institution-list{gap:2px;margin-top:4px}
   .book-institution-list button{min-height:20px;padding:3px 6px;grid-template-columns:16px minmax(0,1fr) auto;gap:4px}
-  .book-institution-list button>strong{font-size:8px}
-  .book-institution-list button>small{font-size:6px}
+  .book-institution-list button>strong{font-size:9px}
+  .book-institution-list button>small{font-size:7px}
   .book-left-footer{display:none}
   .book-page-meta{font-size:6px;padding-bottom:8px}
-  .book-right-page>.book-section-eyebrow{margin-top:3px;font-size:6px}
-  .book-right-page h3{position:relative;z-index:1;margin:5px 0;font-size:clamp(20px,6vw,30px);line-height:.95}
-  .book-flap-logo{position:relative;z-index:1;width:min(100%,150px);height:clamp(32px,7svh,52px);margin-bottom:3px}
-  .book-page-copy{position:relative;z-index:1;margin:0 0 4px;font-size:7px;line-height:1.2}
-  .book-flap-photo{position:relative;z-index:1;height:clamp(70px,15svh,118px);margin:0 0 5px;border-radius:8px}
+  .book-right-page>.book-section-eyebrow{margin-top:3px;font-size:7px}
+  .book-right-page h3{position:relative;z-index:1;margin:5px 0;font-size:clamp(24px,7vw,34px);line-height:.95}
+  .book-flap-logo{position:relative;z-index:1;width:min(100%,140px);height:clamp(30px,6svh,44px);margin-bottom:3px}
+  .book-page-copy{position:relative;z-index:1;margin:0 0 4px;font-size:8px;line-height:1.2}
+  .book-flap-photo{position:relative;z-index:1;height:clamp(58px,11svh,86px);margin:0 0 5px;border-radius:8px}
   .book-mobile-photo{display:block;width:100%;height:clamp(105px,18svh,150px);margin:0 0 10px;border-radius:8px;object-fit:cover;object-position:center 38%}
   .book-social-proof{position:relative;z-index:1;gap:4px;margin-top:0}
-  .book-proof-label{font-size:6px}
-  .book-proof-point{padding:5px 7px;font-size:8px;line-height:1.25}
-  .book-page-controls{position:relative;z-index:1;padding-top:4px;font-size:5px}
-  .book-page-controls button{width:22px;height:22px}
+  .book-proof-label{font-size:7px}
+  .book-proof-point{padding:6px 8px;font-size:10px;line-height:1.3}
+  .book-page-controls{position:relative;z-index:1;padding-top:4px;font-size:6px}
+  .book-page-controls button{width:24px;height:24px}
   .book-tabs{top:8px;left:10px;right:10px;z-index:5}
   .book-tabs button{min-height:25px;padding:5px 8px;font-size:6px}
   .book-hint{margin-top:9px;font-size:6px}

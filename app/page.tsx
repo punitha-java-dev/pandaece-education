@@ -245,8 +245,8 @@ export default function Home() {
         return;
       }
       if (mobileLayout ? Math.abs(bounds.top - 8) > 24 : Math.abs(pinOffset) > 2) return;
-      if (Date.now() - lastBookWheelRef.current < 650) return;
       event.preventDefault();
+      if (Date.now() - lastBookWheelRef.current < 650) return;
       lastBookWheelRef.current = Date.now();
       bookPageRef.current = nextPage;
       setBookPage(nextPage);
@@ -281,7 +281,7 @@ export default function Home() {
       const deltaY = touch.clientY - start.y;
       if (Math.abs(deltaY) < 10) return;
       const nextPage = bookPageRef.current + (deltaY < 0 ? 1 : -1);
-      if (nextPage >= 0 && nextPage < bookPages.length && Date.now() - lastBookWheelRef.current >= 650) event.preventDefault();
+      if (nextPage >= 0 && nextPage < bookPages.length) event.preventDefault();
     };
     const handleTouchEnd = (event: TouchEvent) => {
       const start = bookTouchStartRef.current;
