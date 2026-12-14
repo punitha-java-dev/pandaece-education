@@ -24,8 +24,8 @@ const whoWeHelpSegments = [
   { ...educationSegments[1], n: "08", title: "Franchise Education Brands", detail: "Multi-location · Franchise growth", action: "Grow Across Locations" },
 ];
 const marqueeRows = [
-  { className: "audience-row-dark", items: ["Pre-School Admissions", "Parent Lead Generation", "Meta & Google Ads", "Qualified Student Leads"] },
-  { className: "audience-row-lime", items: ["Admissions CRM", "WhatsApp Lead Follow-Up", "Cost Per Admission", "Enrollment Growth", "Free Admission Growth Audit"] },
+  { className: "audience-row-dark", items: ["Google, Meta & Programmatic Ads", "Admission-Ready Parent & Student Leads", "Fill Every Seat This Admission Season", "Start Closing Admissions"] },
+  { className: "audience-row-lime", items: ["1 Month Free Trial", "Admissions CRM Included", "No Setup Fee · No Contract", "Free Admission Growth Audit", "Turn Enquiries Into Enrolments"] },
 ];
 const faqItems = [
   { question: "Is the free month really free?", answer: "Yes. No service fee, no setup fee, no card required. The CRM worth ₹25,000 is included at no cost." },
@@ -499,7 +499,7 @@ export default function Home() {
           </div>
         </div>
         <section className="audience-marquee" aria-label="PANDAeCe education marketing services">
-          <span className="visually-hidden">Pre-school admissions. Parent lead generation. Meta and Google Ads. Qualified student leads. Admissions CRM. WhatsApp lead follow-up. Cost per admission. Enrollment growth. Free admission growth audit.</span>
+          <span className="visually-hidden">Google, Meta and programmatic ads. Admission-ready parent and student leads. Fill every seat this admission season. Start closing admissions. One month free trial. Admissions CRM included. No setup fee and no contract. Free admission growth audit. Turn enquiries into enrolments.</span>
           {marqueeRows.map((row) => (
             <div className={`audience-marquee-row ${row.className}`} key={row.className}>
               <div className="audience-marquee-window">
