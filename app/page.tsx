@@ -645,7 +645,7 @@ export default function Home() {
     <main>
       <nav className={`nav-wrap${mobileNavOpen ? " nav-open" : ""}`}>
         <a href="#home" className="brand panda-brand nav-brand"><PandaeceLogoMark /><span><PandaeceWordmark /><small>EDUCATION GROWTH</small></span></a>
-        <div className={`nav-links${mobileNavOpen ? " nav-links-open" : ""}`} id="primary-navigation"><a href="#work" onClick={() => setMobileNavOpen(false)}>Who we help</a><a href="#services-stack-title" onClick={() => setMobileNavOpen(false)}>Our approach</a><a href="#about" onClick={() => setMobileNavOpen(false)}>About</a><a href="#contact" onClick={() => setMobileNavOpen(false)}>Contact</a></div>
+        <div className={`nav-links${mobileNavOpen ? " nav-links-open" : ""}`} id="primary-navigation"><a href="#work" onClick={() => setMobileNavOpen(false)}>Who we help</a><a href="#services-stack-title" onClick={() => setMobileNavOpen(false)}>Our approach</a><a href="#about" onClick={() => setMobileNavOpen(false)}>About</a><a href="#contact-form" onClick={() => setMobileNavOpen(false)}>Contact</a></div>
         <a className="availability nav-cta" href="mailto:hello@pandaece.com">Let&apos;s talk <span>↗</span></a>
         <button className="nav-menu-toggle" type="button" aria-label={mobileNavOpen ? "Close navigation" : "Open navigation"} aria-expanded={mobileNavOpen} aria-controls="primary-navigation" onClick={() => setMobileNavOpen((open) => !open)}>{mobileNavOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}</button>
       </nav>
@@ -653,7 +653,7 @@ export default function Home() {
       <section className="portfolio-hero" id="home" ref={heroSectionRef}>
         <div className="portfolio-card">
           <div className="portfolio-layout">
-            <motion.div className="portfolio-copy admission-copy" style={prefersReducedMotion ? undefined : { y: heroCopyY }}><span className="portfolio-kicker"><i /> For Pre-Schools • Schools • Colleges • Universities • B-Schools • Coaching Centers</span><span className="hero-scramble-badge"><ScrambleLine text="ADMISSIONS GROWTH" /></span><h1>{heroVariant === "seats" ? <>Fill Every Seat<br />This Admission Season<br /><em>— 1 Month Free</em></> : <>Stop Buying Clicks.<br /><em>Start Closing</em><br />Admissions.</>}</h1><p className="admission-description">PANDAeCe runs performance-engineered Google, Meta &amp; Programmatic campaigns that fill your admission pipeline with parents and students who are ready to enroll — not just “interested.”</p><div className="admission-offer-shell"><span className="admission-offer-glow" aria-hidden="true" /><div className="admission-offer"><span>🎁 <strong>1 MONTH FREE TRIAL</strong></span><b>+</b><span><strong className="admission-offer-keyword">All-In-One Admissions CRM</strong> worth ₹25,000 — <strong>FREE</strong></span><small>No contract. No setup fee. No obligation. Continue only if the leads convert.</small></div></div><div className="admission-actions"><a className="portfolio-cta" href="#contact">Claim My Free Admission Audit <span>→</span></a><a className="admission-whatsapp" href="https://wa.me/918217794751?text=Hi%20PANDAeCe%2C%20I%E2%80%99d%20like%20to%20talk%20about%20admissions." target="_blank" rel="noreferrer" onClick={() => trackConversion("WhatsApp_Click", "Hero")}>WhatsApp Us Now</a></div><p className="admission-trust">Trusted by brands like <strong>Little Millennium</strong>, <strong>Bachpan</strong>, and leading colleges &amp; universities across India.</p></motion.div>
+            <motion.div className="portfolio-copy admission-copy" style={prefersReducedMotion ? undefined : { y: heroCopyY }}><span className="portfolio-kicker"><i /> For Pre-Schools • Schools • Colleges • Universities • B-Schools • Coaching Centers</span><span className="hero-scramble-badge"><ScrambleLine text="ADMISSIONS GROWTH" /></span><h1>{heroVariant === "seats" ? <>Fill Every Seat<br />This Admission Season<br /><em>— 1 Month Free</em></> : <>Stop Buying Clicks.<br /><em>Start Closing</em><br />Admissions.</>}</h1><p className="admission-description">PANDAeCe runs performance-engineered Google, Meta &amp; Programmatic campaigns that fill your admission pipeline with parents and students who are ready to enroll — not just “interested.”</p><div className="admission-offer-shell"><span className="admission-offer-glow" aria-hidden="true" /><div className="admission-offer"><span>🎁 <strong>1 MONTH FREE TRIAL</strong></span><b>+</b><span><strong className="admission-offer-keyword">All-In-One Admissions CRM</strong> worth ₹25,000 — <strong>FREE</strong></span><small>No contract. No setup fee. No obligation. Continue only if the leads convert.</small></div></div><div className="admission-actions"><a className="portfolio-cta" href="#contact-form">Claim My Free Admission Audit <span>→</span></a><a className="admission-whatsapp" href="https://wa.me/918217794751?text=Hi%20PANDAeCe%2C%20I%E2%80%99d%20like%20to%20talk%20about%20admissions." target="_blank" rel="noreferrer" onClick={() => trackConversion("WhatsApp_Click", "Hero")}>WhatsApp Us Now</a></div><p className="admission-trust">Trusted by brands like <strong>Little Millennium</strong>, <strong>Bachpan</strong>, and leading colleges &amp; universities across India.</p></motion.div>
             <motion.div className="portfolio-art" aria-label="Indian students and education team collaborating" role="img" style={prefersReducedMotion ? undefined : { y: heroArtY, rotate: heroArtRotate }}>
               <div className="portrait-frame"><div className="portrait-photo"><Image className="portrait-photo-image" src="https://www.gitam.edu/sites/default/files/styles/webp/public/2024-10/know-gitam1_0_24.jpg.webp?itok=wIOh7kWJ" alt="" fill sizes="(max-width: 760px) 60vw, 390px" loading="lazy" /></div><span className="portrait-shape shape-sun">✦</span><span className="portrait-shape shape-flower">✿</span><span className="portrait-shape shape-star">✳</span><span className="portrait-scribble">〰</span><span className="portrait-flight-tag" aria-hidden="true"><small>STUDENT</small><b>GROWTH <i>↗</i></b></span></div>
               <div className="portrait-caption"><b>PANDAeCe EDUCATION</b><span>STUDENT GROWTH IN MOTION ↗</span></div>
@@ -736,7 +736,7 @@ export default function Home() {
             <span className="services-stack-eyebrow">04 / THE STUDENT GROWTH JOURNEY</span>
             <h2 id="services-stack-title"><span>Your Complete</span> <em>Admission Growth Stack</em></h2>
             <p>One connected system to attract the right families, capture demand, and turn every enquiry into a measurable admission.</p>
-            <a href="#contact">Build your growth plan <span>↗</span></a>
+            <a href="#contact-form">Build your growth plan <span>↗</span></a>
             <span className="services-stack-scroll">A FULL-FUNNEL PLAN, BUILT FOR EDUCATION ↓</span>
           </div>
           <div className="services-stack-cards"><motion.div className="services-stack-track">
@@ -767,7 +767,7 @@ export default function Home() {
               <li><span>✓</span><p>Weekly performance reviews</p></li>
               <li><span>✓</span><p>If you&apos;re not convinced, walk away. No obligation whatsoever.</p></li>
             </ul>
-            <a className="offer-cta" href="#contact">Start My Free Month <span>→</span></a>
+            <a className="offer-cta" href="#contact-form">Start My Free Month <span>→</span></a>
             <small>No retainer during your trial. Continue only if you&apos;re convinced.</small>
           </div>
         </div>
@@ -846,7 +846,7 @@ export default function Home() {
           <div className="segment-rope" aria-hidden="true" />
           <div className="project-track-viewport" ref={projectTrackViewportRef}>
             <motion.div className="project-track" ref={projectTrackRef} style={{ x: isSmallScreen ? mobileReelX : desktopReelX }}>
-              {whoWeHelpSegments.map((segment) => <a className="segment-card" href="#contact" key={segment.n} style={{ "--segment-tint": segment.tint } as React.CSSProperties}>
+              {whoWeHelpSegments.map((segment) => <a className="segment-card" href="#contact-form" key={segment.n} style={{ "--segment-tint": segment.tint } as React.CSSProperties}>
                 <span className="segment-string"><i /></span><span className="segment-index">/{segment.n}</span>
                 <div className="segment-visual" style={{ backgroundColor: segment.tint }} data-lazy-background={`linear-gradient(180deg, #12121203 48%, #12121230 100%), url("${segment.image}")`} role="img" aria-label={`${segment.title} education community`}><span className="segment-visual-title">{segment.title}</span></div>
                 <span className="segment-swatches"><i /><i /><i /><i /></span>
@@ -865,7 +865,7 @@ export default function Home() {
             <motion.span className="feature-tag feature-tag-orange" initial={{ y: 38, opacity: 0 }} whileInView={{ y: 0, opacity: 1 }} viewport={{ once: false, amount: 0.55 }} transition={{ duration: 0.72, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}>Admission Season Rewards the Early, Not the Best.</motion.span>
             <h2 id="urgency-title">Parents are searching <strong>right now</strong>. The institute that reaches them first — and follows up fastest — wins the seat.</h2>
             <p className="feature-urgency-city">⏳ <strong>We onboard a limited number of institutes per city</strong> to avoid competing against our own clients. Once a seat in your city is taken, we won&apos;t take your competitor.</p>
-            <a className="feature-urgency-cta" href="#contact">Reserve My City Slot — Free Month <span>→</span></a>
+            <a className="feature-urgency-cta" href="#contact-form">Reserve My City Slot — Free Month <span>→</span></a>
           </div>
           <div className="feature-scene admission-visual" aria-hidden="true">
             <div className="admission-visual-glow" />
@@ -917,7 +917,7 @@ export default function Home() {
           <div className="final-cta-headline-wrap"><h2 id="final-cta-title">Your Next Batch Is Already Searching.<br /><span className="cta-word-success">Be the Institute They Find.</span></h2></div>
           <div className="cta-result cta-result-1"><i>↗</i><span><b>New Student Enquiry</b><small>Quality lead received</small></span></div><div className="cta-result cta-result-2"><i>✓</i><span><b>Admission Lead Generated</b><small>Qualified student lead</small></span></div><div className="cta-result cta-result-3"><i>↗</i><span><b>Campaign Optimized</b><small>Performance improving</small></span></div><div className="cta-result cta-result-4"><i>✓</i><span><b>Lead Follow-up Active</b><small>Next interaction scheduled</small></span></div><div className="cta-result cta-result-5"><i>✦</i><span><b>Quality Leads Received</b><small>Ready for admissions</small></span></div>
           <p className="final-cta-copy"><strong>Get your free Admission Growth Audit + 1 month of performance marketing + a ₹25,000 CRM — at zero cost.</strong></p>
-          <div className="final-cta-actions"><a className="final-cta-primary" href="#contact">Yes — Start My Free Month <span>→</span></a></div>
+          <div className="final-cta-actions"><a className="final-cta-primary" href="#contact-form">Yes — Start My Free Month <span>→</span></a></div>
         </div>
       </section>
 
@@ -930,7 +930,7 @@ export default function Home() {
             <p>Get your free Admission Growth Audit + 1 month of performance marketing + a <strong className="highlighter-sweep admission-form-copy-highlight">₹25,000 CRM — at zero cost.</strong></p>
             <div className="final-cta-contact"><a href="https://wa.me/918217794751" target="_blank" rel="noreferrer" onClick={() => trackConversion("WhatsApp_Click", "Admission Contact")}>📞 Call/WhatsApp: <strong>+91 8217794751</strong></a><a href="https://www.pandaece.com/">🌐 www.pandaece.com</a><a href="mailto:hello@pandaece.com">✉️ hello@pandaece.com</a></div>
           </div>
-          <div className="admission-form-card">
+          <div className="admission-form-card" id="contact-form">
             <div className="admission-form-card-heading"><span>ADMISSIONS GROWTH · 01</span><h3>Tell us about your institute</h3><p>Share a few details and our team will get in touch.</p></div>
             <form className="final-cta-form" action="mailto:hello@pandaece.com?subject=Free%20Admission%20Growth%20Audit" method="post" encType="text/plain" onSubmit={() => trackConversion("Lead_Form_Submit", "Admission Form")}>
               <label className="floating-field"><span>Institute Name</span><input name="Institute Name" autoComplete="organization" placeholder=" " required /></label>

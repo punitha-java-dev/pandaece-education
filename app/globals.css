@@ -1275,3 +1275,6 @@
   .book-hint{margin-top:9px;font-size:7px}
 }
 @media(max-width:680px) and (prefers-reduced-motion:reduce){.book-right-page{animation:none!important}.book-right-page::after{animation:none!important;transform:none}}
+
+@media(max-width:760px){#contact-form{scroll-margin-top:0}}
+
