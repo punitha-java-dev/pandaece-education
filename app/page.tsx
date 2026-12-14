@@ -46,6 +46,136 @@ function PandaeceWordmark() {
   return <span className="panda-wordmark"><span>PANDA</span><span>eCe</span></span>;
 }
 
+const scrambleSymbols = "!@#$%^&*+-=?/<>[]{}";
+
+function ScrambleLine({ text }: { text: string }) {
+  const reducedMotion = useReducedMotion();
+  const [visibleText, setVisibleText] = useState(text);
+
+  useEffect(() => {
+    if (reducedMotion) {
+      setVisibleText(text);
+      return;
+    }
+
+    const startedAt = Date.now();
+    const interval = window.setInterval(() => {
+      const lockedCount = Math.min(text.length, Math.floor((Date.now() - startedAt) / 90));
+      setVisibleText(Array.from(text, (character, index) => {
+        if (character === " " || index < lockedCount) return character;
+        return scrambleSymbols[Math.floor(Math.random() * scrambleSymbols.length)];
+      }).join(""));
+      if (lockedCount >= text.length) window.clearInterval(interval);
+    }, 45);
+
+    return () => window.clearInterval(interval);
+  }, [reducedMotion, text]);
+
+  return (
+    <span className="scramble-layout">
+      <span className="scramble-measure" aria-hidden="true">{text}</span>
+      <span className="scramble-live" aria-hidden="true">{visibleText}</span>
+      <span className="scramble-sr-only">{text}</span>
+    </span>
+  );
+}
+
+type Star = { x: number; y: number; depth: number; speed: number; phase: number };
+
+function Starfield() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const reducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const context = canvas?.getContext("2d");
+    if (!canvas || !context) return;
+
+    let width = 0;
+    let height = 0;
+    let frame = 0;
+    let previousTime = 0;
+    let stars: Star[] = [];
+    const random = (min: number, max: number) => min + Math.random() * (max - min);
+    const spawnStar = (): Star => ({ x: random(-0.65, 0.65), y: random(-0.65, 0.65), depth: random(0.16, 1), speed: random(0.7, 1.3), phase: random(0, Math.PI * 2) });
+
+    const resize = () => {
+      const bounds = canvas.getBoundingClientRect();
+      const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+      width = bounds.width;
+      height = bounds.height;
+      canvas.width = Math.round(width * pixelRatio);
+      canvas.height = Math.round(height * pixelRatio);
+      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+      const count = window.matchMedia("(max-width: 760px)").matches ? 55 : 130;
+      stars = Array.from({ length: count }, spawnStar);
+      if (reducedMotion) draw(0, false);
+    };
+
+    const draw = (time: number, animate: boolean) => {
+      if (!width || !height) return;
+      const delta = previousTime ? Math.min(time - previousTime, 40) : 16;
+      previousTime = time;
+      context.clearRect(0, 0, width, height);
+      const centerX = width / 2;
+      const centerY = height / 2;
+      const edge = animate ? Math.max(width, height) * 0.58 : 0;
+
+      for (const star of stars) {
+        if (animate) star.depth -= delta * star.speed * 0.00009;
+        let x = centerX + (star.x / star.depth) * width * 0.47;
+        let y = centerY + (star.y / star.depth) * height * 0.47;
+        if (animate && (star.depth <= 0.13 || Math.abs(x - centerX) > edge || Math.abs(y - centerY) > edge)) {
+          Object.assign(star, spawnStar());
+          x = centerX + star.x * width * 0.47;
+          y = centerY + star.y * height * 0.47;
+        }
+
+        const distance = 1 - star.depth;
+        const radius = 0.45 + distance * 1.7;
+        const twinkle = animate ? 0.76 + 0.24 * Math.sin(time * 0.003 + star.phase) : 1;
+        const alpha = Math.min(0.95, (0.16 + distance * 0.78) * twinkle);
+        context.beginPath();
+        context.fillStyle = `rgba(255,255,255,${alpha})`;
+        context.shadowBlur = radius * (animate ? 3.5 : 2);
+        context.shadowColor = `rgba(255,255,255,${alpha})`;
+        context.arc(x, y, radius, 0, Math.PI * 2);
+        context.fill();
+
+        if (animate && distance > 0.65) {
+          const tail = Math.min(12, distance * 17) * star.speed;
+          context.beginPath();
+          context.strokeStyle = `rgba(255,255,255,${alpha * 0.42})`;
+          context.lineWidth = Math.max(0.5, radius * 0.55);
+          context.moveTo(x, y);
+          context.lineTo(x - (x - centerX) / Math.max(width, height) * tail, y - (y - centerY) / Math.max(width, height) * tail);
+          context.stroke();
+        }
+      }
+
+      context.shadowBlur = 0;
+      if (animate) frame = window.requestAnimationFrame((nextTime) => draw(nextTime, true));
+    };
+
+    resize();
+    if (!reducedMotion) frame = window.requestAnimationFrame((time) => draw(time, true));
+    const observer = new ResizeObserver(resize);
+    observer.observe(canvas);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, [reducedMotion]);
+
+  return <canvas ref={canvasRef} className="admission-starfield" aria-hidden="true" />;
+}
+
+function highlightPhrase(text: string, phrase: string) {
+  const start = text.indexOf(phrase);
+  if (start < 0) return text;
+  return <>{text.slice(0, start)}<strong>{phrase}</strong>{text.slice(start + phrase.length)}</>;
+}
+
 function trackConversion(eventName: "Lead_Form_Submit" | "WhatsApp_Click", location: string) {
   if (typeof window === "undefined") return;
 
@@ -129,11 +259,11 @@ export default function Home() {
     setSolutionFocus(focus);
   };
   const bookPages = [
-    { tab: "Little Millennium", label: "07 / SOCIAL PROOF · 01", title: "Institutions That Trust PANDAeCe", copy: "Little Millennium", category: "PRE-SCHOOLS · ACROSS INDIA", overviewCategory: "Pre-Schools", proofPoint: "Help more local families discover your preschool and give every enquiry a clear next step.", image: educationSegments[0].image, logo: "/institutions/little-millennium-logo.png" },
-    { tab: "Bachpan", label: "07 / SOCIAL PROOF · 02", title: "Institutions That Trust PANDAeCe", copy: "Bachpan", category: "PRE-SCHOOLS · ACROSS INDIA", overviewCategory: "Pre-Schools", proofPoint: "Connect with nearby families and keep every admissions conversation moving.", image: educationSegments[1].image, logo: "/institutions/bachpan-logo.png" },
-    { tab: "Colleges", label: "07 / SOCIAL PROOF · 03", title: "Institutions That Trust PANDAeCe", copy: "Leading Colleges", category: "ACROSS INDIA", overviewCategory: "Higher Education", proofPoint: "Help prospective students find the right programs and get timely answers.", image: educationSegments[2].image, logo: "" },
-    { tab: "Universities", label: "07 / SOCIAL PROOF · 04", title: "Institutions That Trust PANDAeCe", copy: "Leading Universities", category: "ACROSS INDIA", overviewCategory: "Higher Education", proofPoint: "Guide prospective students from their first enquiry to the next enrollment step.", image: educationSegments[5].image, logo: "" },
-    { tab: "Coaching Centers", label: "07 / SOCIAL PROOF · 05", title: "Institutions That Trust PANDAeCe", copy: "Coaching Centers", category: "ACROSS INDIA", overviewCategory: "Test Preparation", proofPoint: "Make course discovery easier and follow up while learner interest is high.", image: educationSegments[3].image, logo: "" },
+    { tab: "Little Millennium", label: "07 / SOCIAL PROOF · 01", title: "Institutions That Trust PANDAeCe", copy: "Little Millennium", category: "PRE-SCHOOLS · ACROSS INDIA", overviewCategory: "Pre-Schools", proofPoint: "Help more local families discover your preschool and give every enquiry a clear next step.", proofHighlight: "local families", image: "/institutions/little-millennium-scene.svg", logo: "/institutions/little-millennium-logo.png" },
+    { tab: "Bachpan", label: "07 / SOCIAL PROOF · 02", title: "Institutions That Trust PANDAeCe", copy: "Bachpan", category: "PRE-SCHOOLS · ACROSS INDIA", overviewCategory: "Pre-Schools", proofPoint: "Connect with nearby families and keep every admissions conversation moving.", proofHighlight: "admissions conversation", image: "/institutions/bachpan-scene.svg", logo: "/institutions/bachpan-logo.png" },
+    { tab: "Colleges", label: "07 / SOCIAL PROOF · 03", title: "Institutions That Trust PANDAeCe", copy: "Leading Colleges", category: "ACROSS INDIA", overviewCategory: "Higher Education", proofPoint: "Help prospective students find the right programs and get timely answers.", proofHighlight: "right programs", image: "/institutions/colleges-scene.svg", logo: "" },
+    { tab: "Universities", label: "07 / SOCIAL PROOF · 04", title: "Institutions That Trust PANDAeCe", copy: "Leading Universities", category: "ACROSS INDIA", overviewCategory: "Higher Education", proofPoint: "Guide prospective students from their first enquiry to the next enrollment step.", proofHighlight: "next enrollment step", image: "/institutions/universities-scene.svg", logo: "" },
+    { tab: "Coaching Centers", label: "07 / SOCIAL PROOF · 05", title: "Institutions That Trust PANDAeCe", copy: "Coaching Centers", category: "ACROSS INDIA", overviewCategory: "Test Preparation", proofPoint: "Make course discovery easier and follow up while learner interest is high.", proofHighlight: "course discovery", image: "/institutions/coaching-scene.svg", logo: "" },
   ];
   useEffect(() => { bookPageRef.current = bookPage; }, [bookPage]);
   useEffect(() => {
@@ -178,6 +308,19 @@ export default function Home() {
       observer.observe(heading);
     });
 
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    const phrases = Array.from(document.querySelectorAll<HTMLElement>(".admission-form-intro .highlighter-sweep"));
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("highlighter-sweep-active");
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.2 });
+
+    phrases.forEach((phrase) => observer.observe(phrase));
     return () => observer.disconnect();
   }, []);
   useEffect(() => {
@@ -510,7 +653,7 @@ export default function Home() {
       <section className="portfolio-hero" id="home" ref={heroSectionRef}>
         <div className="portfolio-card">
           <div className="portfolio-layout">
-            <motion.div className="portfolio-copy admission-copy" style={prefersReducedMotion ? undefined : { y: heroCopyY }}><span className="portfolio-kicker"><i /> For Pre-Schools • Schools • Colleges • Universities • B-Schools • Coaching Centers</span><h1>{heroVariant === "seats" ? <>Fill Every Seat<br />This Admission Season<br /><em>— 1 Month Free</em></> : <>Stop Buying Clicks.<br /><em>Start Closing</em><br />Admissions.</>}</h1><p className="admission-description">PANDAeCe runs performance-engineered Google, Meta &amp; Programmatic campaigns that fill your admission pipeline with parents and students who are ready to enroll — not just “interested.”</p><div className="admission-offer"><span>🎁 <strong>1 MONTH FREE TRIAL</strong></span><b>+</b><span><strong>All-In-One Admissions CRM</strong> worth ₹25,000 — <strong>FREE</strong></span><small>No contract. No setup fee. No obligation. Continue only if the leads convert.</small></div><div className="admission-actions"><a className="portfolio-cta" href="#contact">Claim My Free Admission Audit <span>→</span></a><a className="admission-whatsapp" href="https://wa.me/918217794751?text=Hi%20PANDAeCe%2C%20I%E2%80%99d%20like%20to%20talk%20about%20admissions." target="_blank" rel="noreferrer" onClick={() => trackConversion("WhatsApp_Click", "Hero")}>WhatsApp Us Now</a></div><p className="admission-trust">Trusted by brands like <strong>Little Millennium</strong>, <strong>Bachpan</strong>, and leading colleges &amp; universities across India.</p></motion.div>
+            <motion.div className="portfolio-copy admission-copy" style={prefersReducedMotion ? undefined : { y: heroCopyY }}><span className="portfolio-kicker"><i /> For Pre-Schools • Schools • Colleges • Universities • B-Schools • Coaching Centers</span><span className="hero-scramble-badge"><ScrambleLine text="ADMISSIONS GROWTH" /></span><h1>{heroVariant === "seats" ? <>Fill Every Seat<br />This Admission Season<br /><em>— 1 Month Free</em></> : <>Stop Buying Clicks.<br /><em>Start Closing</em><br />Admissions.</>}</h1><p className="admission-description">PANDAeCe runs performance-engineered Google, Meta &amp; Programmatic campaigns that fill your admission pipeline with parents and students who are ready to enroll — not just “interested.”</p><div className="admission-offer-shell"><span className="admission-offer-glow" aria-hidden="true" /><div className="admission-offer"><span>🎁 <strong>1 MONTH FREE TRIAL</strong></span><b>+</b><span><strong className="admission-offer-keyword">All-In-One Admissions CRM</strong> worth ₹25,000 — <strong>FREE</strong></span><small>No contract. No setup fee. No obligation. Continue only if the leads convert.</small></div></div><div className="admission-actions"><a className="portfolio-cta" href="#contact">Claim My Free Admission Audit <span>→</span></a><a className="admission-whatsapp" href="https://wa.me/918217794751?text=Hi%20PANDAeCe%2C%20I%E2%80%99d%20like%20to%20talk%20about%20admissions." target="_blank" rel="noreferrer" onClick={() => trackConversion("WhatsApp_Click", "Hero")}>WhatsApp Us Now</a></div><p className="admission-trust">Trusted by brands like <strong>Little Millennium</strong>, <strong>Bachpan</strong>, and leading colleges &amp; universities across India.</p></motion.div>
             <motion.div className="portfolio-art" aria-label="Indian students and education team collaborating" role="img" style={prefersReducedMotion ? undefined : { y: heroArtY, rotate: heroArtRotate }}>
               <div className="portrait-frame"><div className="portrait-photo"><Image className="portrait-photo-image" src="https://www.gitam.edu/sites/default/files/styles/webp/public/2024-10/know-gitam1_0_24.jpg.webp?itok=wIOh7kWJ" alt="" fill sizes="(max-width: 760px) 60vw, 390px" loading="lazy" /></div><span className="portrait-shape shape-sun">✦</span><span className="portrait-shape shape-flower">✿</span><span className="portrait-shape shape-star">✳</span><span className="portrait-scribble">〰</span><span className="portrait-flight-tag" aria-hidden="true"><small>STUDENT</small><b>GROWTH <i>↗</i></b></span></div>
               <div className="portrait-caption"><b>PANDAeCe EDUCATION</b><span>STUDENT GROWTH IN MOTION ↗</span></div>
@@ -591,17 +734,17 @@ export default function Home() {
         <div className="services-stack-inner">
           <div className="services-stack-copy">
             <span className="services-stack-eyebrow">04 / THE STUDENT GROWTH JOURNEY</span>
-            <h2 id="services-stack-title">Your Complete Admission Growth Stack</h2>
+            <h2 id="services-stack-title"><span>Your Complete</span> <em>Admission Growth Stack</em></h2>
             <p>One connected system to attract the right families, capture demand, and turn every enquiry into a measurable admission.</p>
             <a href="#contact">Build your growth plan <span>↗</span></a>
             <span className="services-stack-scroll">A FULL-FUNNEL PLAN, BUILT FOR EDUCATION ↓</span>
           </div>
           <div className="services-stack-cards"><motion.div className="services-stack-track">
-            <motion.article className="service-stack-card service-meta" initial={isSmallScreen ? { opacity: 0, y: 24 } : false} whileInView={isSmallScreen ? { opacity: 1, y: 0 } : undefined} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.45, ease: "easeOut" }}><div className="service-card-top"><span>01 / PANDAeCe</span><b aria-hidden="true">🎯</b></div><span className="service-card-label">SOCIAL · DISCOVERY</span><h3>Meta Ads <small>(Facebook + Instagram)</small></h3><p>Hyper-local parent targeting by pincode, income band, child age, and school-search behavior. Lead forms that pre-qualify before your counselor dials.</p><i className="service-card-shape" aria-hidden="true" /></motion.article>
-            <motion.article className="service-stack-card service-google" initial={isSmallScreen ? { opacity: 0, y: 24 } : false} whileInView={isSmallScreen ? { opacity: 1, y: 0 } : undefined} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.45, ease: "easeOut" }}><div className="service-card-top"><span>02 / PANDAeCe</span><b aria-hidden="true">🔍</b></div><span className="service-card-label">SEARCH · HIGH INTENT</span><h3>Google Ads <small>(Search + YouTube + Display)</small></h3><p>Capture high-intent searches like “best pre-school near me”, “top MBA college in [city]”, and “NEET coaching admission 2026” at the exact moment of decision.</p><i className="service-card-shape" aria-hidden="true" /></motion.article>
-            <motion.article className="service-stack-card service-programmatic" initial={isSmallScreen ? { opacity: 0, y: 24 } : false} whileInView={isSmallScreen ? { opacity: 1, y: 0 } : undefined} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.45, ease: "easeOut" }}><div className="service-card-top"><span>03 / PANDAeCe</span><b aria-hidden="true">📡</b></div><span className="service-card-label">RETARGETING · ALWAYS ON</span><h3>Programmatic Advertising</h3><p>Follow your prospect across news apps, OTT, and websites with retargeting that keeps your institute top-of-mind until the fee is paid.</p><i className="service-card-shape" aria-hidden="true" /></motion.article>
-            <motion.article className="service-stack-card service-crm" initial={isSmallScreen ? { opacity: 0, y: 24 } : false} whileInView={isSmallScreen ? { opacity: 1, y: 0 } : undefined} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.45, ease: "easeOut" }}><div className="service-card-top"><span>04 / PANDAeCe</span><b aria-hidden="true">🧩</b></div><span className="service-card-label">AUTOMATION · ADMISSIONS CRM</span><h3>All-In-One Admissions CRM <small>(₹25,000 — Yours Free)</small></h3><p>Every enquiry gets captured, assigned, and followed up without slipping through the cracks.</p><ul><li>Auto lead capture</li><li>WhatsApp &amp; SMS automation</li><li>Counselor assignment &amp; reminders</li><li>Stage-wise funnel &amp; real-time ROI dashboard</li></ul><i className="service-card-shape" aria-hidden="true" /></motion.article>
-            <motion.article className="service-stack-card service-analytics" initial={isSmallScreen ? { opacity: 0, y: 24 } : false} whileInView={isSmallScreen ? { opacity: 1, y: 0 } : undefined} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.45, ease: "easeOut" }}><div className="service-card-top"><span>05 / PANDAeCe</span><b aria-hidden="true">📊</b></div><span className="service-card-label">MEDIA BUYING · MEASUREMENT</span><h3>Media Buying Strategy &amp; Analytics</h3><p>Budget planning, channel mix, creative testing, and a weekly report that shows <strong>leads → walk-ins → admissions</strong>, not vanity metrics.</p><i className="service-card-shape" aria-hidden="true" /></motion.article>
+            <motion.article className="service-stack-card service-meta" initial={isSmallScreen ? { opacity: 0, y: 24 } : false} whileInView={isSmallScreen ? { opacity: 1, y: 0 } : undefined} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.45, ease: "easeOut" }}><div className="service-card-top"><span>01 / PANDAeCe</span><b aria-hidden="true">🎯</b></div><span className="service-card-label">SOCIAL · DISCOVERY</span><h3><span className="service-heading-meta">Meta Ads</span> <small>(Facebook + Instagram)</small></h3><p>Hyper-local parent targeting by pincode, income band, child age, and school-search behavior. Lead forms that pre-qualify before your counselor dials.</p><i className="service-card-shape" aria-hidden="true" /></motion.article>
+            <motion.article className="service-stack-card service-google" initial={isSmallScreen ? { opacity: 0, y: 24 } : false} whileInView={isSmallScreen ? { opacity: 1, y: 0 } : undefined} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.45, ease: "easeOut" }}><div className="service-card-top"><span>02 / PANDAeCe</span><b aria-hidden="true">🔍</b></div><span className="service-card-label">SEARCH · HIGH INTENT</span><h3><span className="service-heading-google">Google Ads</span> <small>(Search + YouTube + Display)</small></h3><p>Capture high-intent searches like “best pre-school near me”, “top MBA college in [city]”, and “NEET coaching admission 2026” at the exact moment of decision.</p><i className="service-card-shape" aria-hidden="true" /></motion.article>
+            <motion.article className="service-stack-card service-programmatic" initial={isSmallScreen ? { opacity: 0, y: 24 } : false} whileInView={isSmallScreen ? { opacity: 1, y: 0 } : undefined} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.45, ease: "easeOut" }}><div className="service-card-top"><span>03 / PANDAeCe</span><b aria-hidden="true">📡</b></div><span className="service-card-label">RETARGETING · ALWAYS ON</span><h3><span className="service-heading-programmatic">Programmatic Advertising</span></h3><p>Follow your prospect across news apps, OTT, and websites with retargeting that keeps your institute top-of-mind until the fee is paid.</p><i className="service-card-shape" aria-hidden="true" /></motion.article>
+            <motion.article className="service-stack-card service-crm" initial={isSmallScreen ? { opacity: 0, y: 24 } : false} whileInView={isSmallScreen ? { opacity: 1, y: 0 } : undefined} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.45, ease: "easeOut" }}><div className="service-card-top"><span>04 / PANDAeCe</span><b aria-hidden="true">🧩</b></div><span className="service-card-label">AUTOMATION · ADMISSIONS CRM</span><h3><span className="service-heading-crm">All-In-One Admissions CRM</span> <small>(₹25,000 — Yours Free)</small></h3><p>Every enquiry gets captured, assigned, and followed up without slipping through the cracks.</p><ul><li>Auto lead capture</li><li>WhatsApp &amp; SMS automation</li><li>Counselor assignment &amp; reminders</li><li>Stage-wise funnel &amp; real-time ROI dashboard</li></ul><i className="service-card-shape" aria-hidden="true" /></motion.article>
+            <motion.article className="service-stack-card service-analytics" initial={isSmallScreen ? { opacity: 0, y: 24 } : false} whileInView={isSmallScreen ? { opacity: 1, y: 0 } : undefined} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.45, ease: "easeOut" }}><div className="service-card-top"><span>05 / PANDAeCe</span><b aria-hidden="true">📊</b></div><span className="service-card-label">MEDIA BUYING · MEASUREMENT</span><h3><span className="service-heading-analytics">Media Buying Strategy &amp; Analytics</span></h3><p>Budget planning, channel mix, creative testing, and a weekly report that shows <strong>leads → walk-ins → admissions</strong>, not vanity metrics.</p><i className="service-card-shape" aria-hidden="true" /></motion.article>
           </motion.div></div>
         </div>
       </section>
@@ -610,7 +753,7 @@ export default function Home() {
         <div className="offer-inner">
           <div className="offer-copy">
             <span className="offer-eyebrow">05 / THE OFFER · RISK REVERSAL</span>
-            <h2 id="offer-title">30 Days.<br /><em>Zero Risk.</em><br />Full Firepower.</h2>
+            <h2 id="offer-title"><strong>30 Days.</strong><br /><em>Zero Risk.</em><br /><strong>Full Firepower.</strong></h2>
             <p>We&apos;re so confident in our system, we&apos;ll prove it before you pay a retainer.</p>
             <blockquote>You only pay us when you&apos;ve already seen what we can do.</blockquote>
           </div>
@@ -658,8 +801,8 @@ export default function Home() {
               <div className="book-page-meta"><span>PANDAeCe · SOCIAL PROOF</span><span>07 — TRUSTED INSTITUTIONS</span></div>
               <div className="book-profile-copy">
                 <span className="book-kicker">OUR EDUCATION PARTNERS</span>
-                <h2 id="social-proof-book-title"><span>Institutions That Trust</span><strong>PANDAeCe</strong></h2>
-                <p>Little Millennium • Bachpan • Leading Colleges, Universities &amp; Coaching Centers across India</p>
+                <h2 id="social-proof-book-title"><span>Institutions That <em>Trust</em></span><strong>PANDAeCe</strong></h2>
+                <p><strong>Little Millennium</strong> • <strong>Bachpan</strong> • <strong>Leading Colleges</strong>, <strong>Universities</strong> &amp; <strong>Coaching Centers</strong> across India</p>
               </div>
               <div className="book-institution-list" aria-label="Institutions that trust PANDAeCe">
                 {bookPages.map((page, index) => (
@@ -670,6 +813,7 @@ export default function Home() {
                     onClick={() => { bookPageRef.current = index; setBookPage(index); }}
                     key={page.tab}
                   >
+                    <img className="book-list-thumb" src={page.image} alt="" loading="lazy" decoding="async" />
                     <span>{String(index + 1).padStart(2, "0")}</span><strong>{page.copy}</strong><small>{page.overviewCategory}</small>
                   </button>
                 ))}
@@ -682,11 +826,11 @@ export default function Home() {
               <span className="book-section-eyebrow">{bookPages[bookPage].label}</span>
               <h3 className="book-title-accent"><strong>{bookPages[bookPage].copy}</strong></h3>
               {bookPages[bookPage].logo && <img className="book-flap-logo" src={bookPages[bookPage].logo} alt={`${bookPages[bookPage].copy} logo`} loading="lazy" decoding="async" />}
-              <p className="book-page-copy">{bookPages[bookPage].category}</p>
+              <p className="book-page-copy"><strong>{bookPages[bookPage].category}</strong></p>
               <img className="book-flap-photo" src={bookPages[bookPage].image} alt={`${bookPages[bookPage].copy} learning environment`} loading="lazy" decoding="async" />
               <div className="book-social-proof">
                 <span className="book-proof-label">ADMISSIONS GROWTH FOR EDUCATION TEAMS</span>
-                <p className="book-proof-point">{bookPages[bookPage].proofPoint}</p>
+                <p className="book-proof-point">{highlightPhrase(bookPages[bookPage].proofPoint, bookPages[bookPage].proofHighlight)}</p>
               </div>
               <div className="book-page-controls"><span>SCROLL OR SELECT A TAB TO TURN THE PAGE</span><div><button onClick={() => { const page = (bookPage + bookPages.length - 1) % bookPages.length; bookPageRef.current = page; setBookPage(page); }} aria-label="Turn to previous page">←</button><span>{String(bookPage + 1).padStart(2, "0")} / {String(bookPages.length).padStart(2, "0")}</span><button onClick={() => { const page = (bookPage + 1) % bookPages.length; bookPageRef.current = page; setBookPage(page); }} aria-label="Turn to next page">→</button></div></div>
             </article>
@@ -698,7 +842,7 @@ export default function Home() {
 
       <section className="work-reel" id="work" ref={reelRef} style={isSmallScreen && reelMetrics.height ? { height: reelMetrics.height } : undefined}>
         <div className="work-sticky">
-          <div className="work-heading"><div><span className="eyebrow">08 / WHO THIS IS FOR</span><h2>Built for decision-makers<br /><em>at every level.</em></h2></div><span className="reel-hint"><ArrowDownRight size={18} /> KEEP SCROLLING<br />EXPLORE WHO WE HELP</span></div>
+          <div className="work-heading"><div><span className="eyebrow">08 / WHO THIS IS FOR</span><h2>Built for <strong className="heading-highlight">decision-makers</strong><br /><em>at every level.</em></h2></div><span className="reel-hint"><ArrowDownRight size={18} /> KEEP SCROLLING<br />EXPLORE WHO WE HELP</span></div>
           <div className="segment-rope" aria-hidden="true" />
           <div className="project-track-viewport" ref={projectTrackViewportRef}>
             <motion.div className="project-track" ref={projectTrackRef} style={{ x: isSmallScreen ? mobileReelX : desktopReelX }}>
@@ -778,23 +922,24 @@ export default function Home() {
       </section>
 
       <section className="admission-form-section" id="contact" aria-labelledby="admission-form-title">
+        <Starfield />
         <div className="admission-form-inner">
           <div className="admission-form-intro">
             <span className="admission-form-eyebrow">YOUR FREE ADMISSION GROWTH AUDIT</span>
-            <h2 id="admission-form-title">Your Next Batch Is Already Searching.<br /><em>Be the Institute They Find.</em></h2>
-            <p>Get your free Admission Growth Audit + 1 month of performance marketing + a <strong>₹25,000 CRM — at zero cost.</strong></p>
+            <h2 id="admission-form-title">Your Next Batch Is Already Searching.<br /><em className="highlighter-sweep admission-form-title-highlight">Be the Institute They Find.</em></h2>
+            <p>Get your free Admission Growth Audit + 1 month of performance marketing + a <strong className="highlighter-sweep admission-form-copy-highlight">₹25,000 CRM — at zero cost.</strong></p>
             <div className="final-cta-contact"><a href="https://wa.me/918217794751" target="_blank" rel="noreferrer" onClick={() => trackConversion("WhatsApp_Click", "Admission Contact")}>📞 Call/WhatsApp: <strong>+91 8217794751</strong></a><a href="https://www.pandaece.com/">🌐 www.pandaece.com</a><a href="mailto:hello@pandaece.com">✉️ hello@pandaece.com</a></div>
           </div>
           <div className="admission-form-card">
             <div className="admission-form-card-heading"><span>ADMISSIONS GROWTH · 01</span><h3>Tell us about your institute</h3><p>Share a few details and our team will get in touch.</p></div>
             <form className="final-cta-form" action="mailto:hello@pandaece.com?subject=Free%20Admission%20Growth%20Audit" method="post" encType="text/plain" onSubmit={() => trackConversion("Lead_Form_Submit", "Admission Form")}>
-              <label>Institute Name<input name="Institute Name" autoComplete="organization" required /></label>
-              <label>Your Name<input name="Your Name" autoComplete="name" required /></label>
-              <label>Designation<input name="Designation" autoComplete="organization-title" required /></label>
-              <label>Phone / WhatsApp<input name="Phone / WhatsApp" type="tel" autoComplete="tel" required /></label>
-              <label>City<input name="City" autoComplete="address-level2" required /></label>
-              <label>Institute Type<select name="Institute Type" defaultValue="" required><option value="" disabled>Select institute type</option><option>Pre-School</option><option>School</option><option>College</option><option>University</option><option>B-School</option><option>Coaching Center</option><option>Other</option></select></label>
-              <label className="form-budget">Monthly Ad Budget <span>(optional)</span><input name="Monthly Ad Budget" inputMode="numeric" /></label>
+              <label className="floating-field"><span>Institute Name</span><input name="Institute Name" autoComplete="organization" placeholder=" " required /></label>
+              <label className="floating-field"><span>Your Name</span><input name="Your Name" autoComplete="name" placeholder=" " required /></label>
+              <label className="floating-field"><span>Designation</span><input name="Designation" autoComplete="organization-title" placeholder=" " required /></label>
+              <label className="floating-field"><span>Phone / WhatsApp</span><input name="Phone / WhatsApp" type="tel" autoComplete="tel" placeholder=" " required /></label>
+              <label className="floating-field"><span>City</span><input name="City" autoComplete="address-level2" placeholder=" " required /></label>
+              <label className="floating-field"><span>Institute Type</span><select name="Institute Type" defaultValue="" required><option value="" disabled>Select institute type</option><option>Pre-School</option><option>School</option><option>College</option><option>University</option><option>B-School</option><option>Coaching Center</option><option>Other</option></select></label>
+              <label className="form-budget floating-field"><span>Monthly Ad Budget <small>(optional)</small></span><input name="Monthly Ad Budget" inputMode="numeric" placeholder=" " /></label>
               <div className="final-cta-submit"><button className="final-cta-primary" type="submit">Yes — Start My Free Month <span>→</span></button><small>No contract. No obligation. Cancel anytime.</small></div>
             </form>
           </div>
